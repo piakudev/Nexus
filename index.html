@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Nexus Authentication</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 480px;
+            width: 100%;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 28px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* Panel styling - all panels hidden by default */
+        .panel {
+            display: none;
+        }
+        
+        .active-panel {
+            display: block;
+        }
+
+        /* Password Reset Panel */
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Message styles */
+        .message {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        /* Instructions */
+        .instructions {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #64748b;
+            border-left: 4px solid #667eea;
+        }
+
+        .instructions h3 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .instructions ol {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        /* Success Panel */
+        .success-icon {
+            font-size: 60px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .success-steps {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #4caf50;
+        }
+
+        /* Error Panel */
+        .error-icon {
+            font-size: 60px;
+            text-align: center;
+            margin: 20px 0;
+            color: #f44336;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .back-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-block;
+            margin: 10px;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Logo Section -->
+        <div class="logo">
+            <h1 id="pageTitle">🔐 Nexus</h1>
+            <p id="pageSubtitle">Authentication</p>
+        </div>
+
+        <!-- ===== PASSWORD RESET PANEL ===== -->
+        <div id="resetPanel" class="panel">
+            <div class="instructions">
+                <h3>How to reset your password:</h3>
+                <ol>
+                    <li>Click the reset link in your email</li>
+                    <li>You're automatically logged in (this happens in background)</li>
+                    <li>Enter your new password below</li>
+                    <li>Return to the game and login with the new password</li>
+                </ol>
+            </div>
+
+            <div class="form-group">
+                <label for="newPassword">New Password</label>
+                <input type="password" id="newPassword" placeholder="Enter new password (min 6 characters)" minlength="6">
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" placeholder="Re-enter new password">
+            </div>
+
+            <button id="resetButton" onclick="updatePassword()">Update Password</button>
+
+            <div id="resetSuccessMessage" class="message success" style="display: none;">
+                ✅ Password updated successfully! You can now return to the game.
+            </div>
+
+            <div id="resetErrorMessage" class="message error" style="display: none;"></div>
+        </div>
+
+        <!-- ===== EMAIL VERIFICATION SUCCESS PANEL ===== -->
+        <div id="verificationPanel" class="panel">
+            <div class="success-icon">🎉</div>
+            <h2 style="text-align: center; color: #4caf50;">Email Verified Successfully!</h2>
+            
+            <div class="success-steps">
+                <h3 style="color: #2e7d32; margin-top: 0;">Your account is now active!</h3>
+                <p>Next steps to start playing:</p>
+                <ol>
+                    <li><strong>Close this browser tab</strong></li>
+                    <li><strong>Open Nexus game</strong> on your device</li>
+                    <li><strong>Login</strong> with your email and password</li>
+                    <li><strong>Start exploring</strong> the game world!</li>
+                </ol>
+            </div>
+
+            <div class="message info">
+                <p>📱 <strong>Already have the game open?</strong></p>
+                <p>You may need to restart the game or return to the login screen for the verification to take effect.</p>
+            </div>
+
+            <button onclick="returnToGame()">Return to Game</button>
+        </div>
+
+        <!-- ===== ERROR PANEL ===== -->
+        <div id="errorPanel" class="panel">
+            <div class="error-icon">⚠️</div>
+            <h2 style="text-align: center; color: #f44336;">Something Went Wrong</h2>
+            
+            <div class="message error">
+                <p>This authentication link appears to be invalid or has expired.</p>
+                <p>Possible reasons:</p>
+                <ul style="text-align: left; margin: 10px 0;">
+                    <li>The link has already been used</li>
+                    <li>The link expired (they last 1 hour)</li>
+                    <li>You clicked an old link from a previous email</li>
+                </ul>
+            </div>
+
+            <div class="instructions">
+                <h3>What to do next:</h3>
+                <ol>
+                    <li>Return to the Nexus game</li>
+                    <li>Request a new verification/password reset email</li>
+                    <li>Check your inbox for the <strong>most recent</strong> email</li>
+                    <li>Click the new link immediately</li>
+                </ol>
+            </div>
+
+            <p style="text-align: center; margin-top: 20px; color: #666;">
+                Still having issues? Contact support: support@nexusgame.com
+            </p>
+        </div>
+
+        <!-- ===== LOADING PANEL ===== -->
+        <div id="loadingPanel" class="panel active-panel">
+            <div style="text-align: center;">
+                <div style="font-size: 40px; margin: 20px 0;">⏳</div>
+                <h2>Detecting Authentication Type...</h2>
+                <p>Please wait while we process your request.</p>
+            </div>
+        </div>
+
+        <!-- Back Link (shown for all panels except loading) -->
+        <div class="back-link" id="backLink" style="display: none;">
+            <a href="#" onclick="returnToGame()">← Return to Game</a>
+            <br>
+            <a href="#" onclick="showHelp()">🆘 Need Help?</a>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let accessToken = null;
+        let authType = null;
+        let supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFveXZveHpkeGZza3FmZGFmcWRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjYwMDIxNTksImV4cCI6MjA4MTU3ODE1OX0.Q0Ny6KhnC185Y5FGbX5-66sQi3NQLMSabvKM2xIExk8';
+
+        // Parse authentication data from URL
+        function parseAuthData() {
+            console.log('Parsing authentication data...');
+            
+            // Check URL fragment (# part)
+            const hash = window.location.hash.substring(1);
+            const hashParams = new URLSearchParams(hash);
+            
+            // Check query parameters (? part) - for older links
+            const queryParams = new URLSearchParams(window.location.search);
+            
+            // Get token and type from both locations
+            accessToken = hashParams.get('access_token') || queryParams.get('access_token');
+            authType = hashParams.get('type') || queryParams.get('type');
+            
+            console.log('Auth Data:', { 
+                hasToken: !!accessToken, 
+                tokenLength: accessToken?.length || 0,
+                authType: authType,
+                fullHash: hash.substring(0, 100) + '...'
+            });
+            
+            return { accessToken, authType };
+        }
+
+        // Determine which panel to show
+        function determinePanel() {
+            const { accessToken, authType } = parseAuthData();
+            
+            // Hide loading panel
+            document.getElementById('loadingPanel').classList.remove('active-panel');
+            
+            // Update page title based on auth type
+            const title = document.getElementById('pageTitle');
+            const subtitle = document.getElementById('pageSubtitle');
+            
+            if (authType === 'recovery' && accessToken) {
+                // Password reset flow
+                title.innerHTML = '🔐 Reset Password';
+                subtitle.textContent = 'Set a new password for your account';
+                showPanel('resetPanel');
+            } 
+            else if (accessToken && !authType) {
+                // Email verification success (has token, no type specified)
+                title.innerHTML = '✅ Account Verified';
+                subtitle.textContent = 'Your email has been confirmed';
+                showPanel('verificationPanel');
+            }
+            else if (accessToken) {
+                // Has token but unknown type - treat as verification success
+                title.innerHTML = '✅ Authentication Complete';
+                subtitle.textContent = 'Your request was processed successfully';
+                showPanel('verificationPanel');
+            }
+            else {
+                // No valid token - show error
+                title.innerHTML = '⚠️ Authentication Error';
+                subtitle.textContent = 'Unable to process your request';
+                showPanel('errorPanel');
+            }
+            
+            // Show back link for all non-loading panels
+            document.getElementById('backLink').style.display = 'block';
+        }
+
+        // Show specific panel and hide others
+        function showPanel(panelId) {
+            // Hide all panels
+            const panels = document.querySelectorAll('.panel');
+            panels.forEach(panel => {
+                panel.classList.remove('active-panel');
+            });
+            
+            // Show the requested panel
+            document.getElementById(panelId).classList.add('active-panel');
+            
+            // Auto-focus password field if showing reset panel
+            if (panelId === 'resetPanel') {
+                setTimeout(() => {
+                    document.getElementById('newPassword').focus();
+                }, 100);
+            }
+        }
+
+        // Password reset functionality
+        async function updatePassword() {
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const resetButton = document.getElementById('resetButton');
+            const errorDiv = document.getElementById('resetErrorMessage');
+            const successDiv = document.getElementById('resetSuccessMessage');
+
+            // Hide previous messages
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+
+            // Validation
+            if (!newPassword || !confirmPassword) {
+                showResetError('Please fill in both password fields');
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                showResetError('Password must be at least 6 characters');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                showResetError('Passwords do not match');
+                return;
+            }
+
+            if (!accessToken) {
+                showResetError('No authentication token found. Please request a new reset email.');
+                return;
+            }
+
+            // Disable button while processing
+            resetButton.disabled = true;
+            resetButton.textContent = 'Updating...';
+
+            try {
+                // Call Supabase API to update password
+                const response = await fetch('https://aoyvoxzdxfskqfdafqdf.supabase.co/auth/v1/user', {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'apikey': supabaseKey,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ password: newPassword })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Success!
+                    successDiv.style.display = 'block';
+                    resetButton.style.display = 'none';
+
+                    // Clear password fields
+                    document.getElementById('newPassword').value = '';
+                    document.getElementById('confirmPassword').value = '';
+
+                    // Store success flag
+                    localStorage.setItem('passwordResetComplete', 'true');
+                    
+                    console.log('Password updated successfully!');
+                } else {
+                    // Error from Supabase
+                    const errorMsg = data.error_description || data.message || 'Unknown error';
+                    showResetError(`Failed to update password: ${errorMsg}`);
+                    console.error('Supabase error:', data);
+                }
+            } catch (error) {
+                // Network error
+                showResetError(`Network error: ${error.message}`);
+                console.error('Network error:', error);
+            } finally {
+                // Re-enable button
+                resetButton.disabled = false;
+                resetButton.textContent = 'Update Password';
+            }
+        }
+
+        function showResetError(message) {
+            const errorDiv = document.getElementById('resetErrorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            errorDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Return to game function
+        function returnToGame() {
+            // Try to open the game with custom URL scheme
+            window.location.href = 'nexus://auth-complete';
+            
+            // Fallback: Show message after 1 second
+            setTimeout(() => {
+                const currentPanel = document.querySelector('.panel.active-panel');
+                if (currentPanel.id === 'verificationPanel') {
+                    alert('✅ Email verified! You can now close this window and login in the game.');
+                } else if (currentPanel.id === 'resetPanel') {
+                    alert('🔐 Password updated! You can now close this window and login with your new password.');
+                } else {
+                    alert('Please return to the game and try again.');
+                }
+            }, 1000);
+        }
+
+        // Help function
+        function showHelp() {
+            alert("Need help? Contact our support team:\n\n📧 Email: support@nexusgame.com\n\nPlease include:\n1. Your email address\n2. What you were trying to do\n3. Screenshot of any error messages");
+        }
+
+        // Auto-redirect verification success after 10 seconds
+        function setupAutoRedirect() {
+            const currentPanel = document.querySelector('.panel.active-panel');
+            if (currentPanel.id === 'verificationPanel') {
+                setTimeout(() => {
+                    console.log('Auto-redirecting to game...');
+                    returnToGame();
+                }, 10000); // 10 seconds
+            }
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', function() {
+            // Parse auth data and determine which panel to show
+            setTimeout(determinePanel, 500); // Small delay for better UX
+            
+            // Setup auto-redirect for verification success
+            setupAutoRedirect();
+            
+            // Log page access for debugging
+            console.log('Auth page accessed:', {
+                url: window.location.href,
+                timestamp: new Date().toISOString(),
+                userAgent: navigator.userAgent
+            });
+        });
+
+        // Handle Enter key in password fields
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const activePanel = document.querySelector('.panel.active-panel');
+                if (activePanel.id === 'resetPanel') {
+                    updatePassword();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
